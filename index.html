@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zombie Dubstep - 2D Shooter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #000;
+            overflow: hidden;
+            color: #fff;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        #ui {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        #score {
+            color: #00ff00;
+            font-weight: bold;
+        }
+
+        #health {
+            color: #ff0000;
+            margin-top: 10px;
+        }
+
+        #startScreen {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 40px;
+            border-radius: 10px;
+            border: 2px solid #00ff00;
+        }
+
+        #startButton {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+        #startButton:hover {
+            background: #00cc00;
+            transform: scale(1.1);
+        }
+
+        #instructions {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.6;
+            max-width: 500px;
+            text-align: left;
+        }
+        
+        #instructions p {
+            margin: 5px 0;
+        }
+
+        .beat-indicator {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .beat-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #00ffff, #ff00ff);
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+    <div id="ui">
+        <div id="hud">
+            <div id="score">Счёт: 0</div>
+            <div id="health">Здоровье: 100</div>
+        </div>
+        <div id="startScreen">
+            <h1>🧟 ZOMBIE DUBSTEP 🎵</h1>
+            <p style="margin: 20px 0; font-size: 18px;">Отстреливай зомби под ритм дабстепа!</p>
+            <button id="startButton">НАЧАТЬ ИГРУ</button>
+            <div id="instructions">
+                <p style="margin: 10px 0; font-weight: bold; color: #00ff00;">🎮 УПРАВЛЕНИЕ:</p>
+                <p>🖱️ Кликните мышкой по зомби - чтобы выстрелить</p>
+                <p style="margin: 15px 0; font-weight: bold; color: #00ff00;">🎵 МЕХАНИКА БИТОВ:</p>
+                <p>👁️ Смотрите на полоску внизу экрана</p>
+                <p>💚 Когда она загорается - это БИТ!</p>
+                <p>💥 Стреляйте на бите = двойной урон + больше очков!</p>
+                <p style="margin: 15px 0; font-weight: bold; color: #ff0000;">⚠️ ВАЖНО:</p>
+                <p>🛡️ Не давайте зомби приближаться - они отнимают здоровье!</p>
+            </div>
+        </div>
+        <div class="beat-indicator">
+            <div class="beat-bar" id="beatBar"></div>
+        </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
+

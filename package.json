@@ -1,0 +1,23 @@
+{
+  "name": "zombie-dubstep-game",
+  "version": "1.0.0",
+  "description": "2D зомби-шутер с дабстеп элементами на Three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["game", "threejs", "zombie", "dubstep"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.158.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.158.3",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  }
+}
+
