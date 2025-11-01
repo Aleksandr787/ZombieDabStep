@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { Player } from './Player';
 import { Zombie } from './Zombie';
 import { AudioManager } from './AudioManager';
+import mapImageUrl from './images/map.jpg?url';
 
 export class Game {
     private scene: THREE.Scene;
@@ -19,6 +20,9 @@ export class Game {
     private audioManager: AudioManager;
     private lastFrameTime: number = 0;
     private gridHelper: THREE.GridHelper | null = null;
+    private backgroundMesh: THREE.Mesh | null = null;
+    private backgroundTexture: THREE.Texture | null = null;
+    private usePatternRepeat: boolean = true; // true - повторяющийся паттерн, false - растягивание
     
     // UI элементы
     private scoreElement: HTMLElement;
@@ -29,6 +33,9 @@ export class Game {
     constructor() {
         this.scene = new THREE.Scene();
         this.scene.background = new THREE.Color(0x0a0a0a);
+        
+        // Загружаем и создаём фоновое изображение
+        this.createBackgroundMap();
         
         // Добавляем фоновые эффекты
         this.createBackgroundEffects();
@@ -177,10 +184,12 @@ export class Game {
             0
         );
         
+        // Поворачиваем персонажа в направлении выстрела
+        const clickPos2D = new THREE.Vector2(worldPos.x, worldPos.y);
+        this.player.lookAt(clickPos2D);
+        
         // Если не нашли через raycaster, проверяем расстояние до зомби
         if (!hitZombie) {
-            const clickPos2D = new THREE.Vector2(worldPos.x, worldPos.y);
-            
             // Ищем ближайшего зомби в радиусе 30 пикселей
             let closestZombie: Zombie | null = null;
             let closestDistance = 30; // Радиус попадания
@@ -378,15 +387,78 @@ export class Game {
         this.camera.updateProjectionMatrix();
 
         this.renderer.setSize(width, height);
+        
+        // Обновляем размер фонового изображения
+        this.updateBackgroundSize();
+    }
+    
+    private createBackgroundMap(): void {
+        const loader = new THREE.TextureLoader();
+        
+        loader.load(mapImageUrl, (texture) => {
+            this.backgroundTexture = texture;
+            
+            if (this.usePatternRepeat) {
+                // Режим повторяющегося паттерна
+                texture.wrapS = THREE.RepeatWrapping;
+                texture.wrapT = THREE.RepeatWrapping;
+                // Настраиваем количество повторений на основе размера экрана
+                const repeatX = Math.ceil(window.innerWidth / (texture.image.width || 512));
+                const repeatY = Math.ceil(window.innerHeight / (texture.image.height || 512));
+                texture.repeat.set(repeatX, repeatY);
+            } else {
+                // Режим растягивания
+                texture.wrapS = THREE.ClampToEdgeWrapping;
+                texture.wrapT = THREE.ClampToEdgeWrapping;
+            }
+            
+            // Создаём плоскость для фона
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const geometry = new THREE.PlaneGeometry(width, height);
+            
+            // Затемняем фон: используем темный цвет, смешанный с текстурой
+            // Коэффициент затемнения (0.0 - полностью черный, 1.0 - оригинальная яркость)
+            const darknessFactor = 0.5; // Затемняем до 50% от оригинальной яркости
+            const material = new THREE.MeshBasicMaterial({
+                map: texture,
+                color: new THREE.Color(darknessFactor, darknessFactor, darknessFactor), // Темный оттенок
+                side: THREE.DoubleSide
+            });
+            
+            this.backgroundMesh = new THREE.Mesh(geometry, material);
+            this.backgroundMesh.position.z = -100; // Размещаем далеко позади всех объектов
+            this.scene.add(this.backgroundMesh);
+        }, undefined, (error) => {
+            console.warn('Не удалось загрузить фоновое изображение:', error);
+        });
+    }
+    
+    private updateBackgroundSize(): void {
+        if (!this.backgroundMesh || !this.backgroundTexture) return;
+        
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        
+        // Обновляем размер плоскости
+        this.backgroundMesh.geometry.dispose();
+        this.backgroundMesh.geometry = new THREE.PlaneGeometry(width, height);
+        
+        if (this.usePatternRepeat && this.backgroundTexture) {
+            // Обновляем количество повторений текстуры
+            const repeatX = Math.ceil(width / (this.backgroundTexture.image.width || 512));
+            const repeatY = Math.ceil(height / (this.backgroundTexture.image.height || 512));
+            this.backgroundTexture.repeat.set(repeatX, repeatY);
+        }
     }
 
     private createBackgroundEffects(): void {
-        // Сетка в стиле дабстеп
+        // Сетка в стиле дабстеп (более темная, чтобы не перекрывать фон)
         this.gridHelper = new THREE.GridHelper(
             Math.max(window.innerWidth, window.innerHeight) * 2,
             20,
-            0x00ff00,
-            0x003300
+            0x002200, // Темнее зеленый для основных линий
+            0x001100  // Еще темнее для второстепенных линий
         );
         this.gridHelper.position.z = -50;
         this.scene.add(this.gridHelper);

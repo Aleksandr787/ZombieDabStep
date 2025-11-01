@@ -39,28 +39,43 @@ export class Zombie {
             // Создаём плоскость для спрайта
             const geometry = new THREE.PlaneGeometry(spriteWidth, spriteHeight);
             
-            // Материал с текстурой
+            // Материал с текстурой - увеличиваем контрастность через яркий цвет
+            // Используем более яркий и насыщенный цвет для лучшей видимости
             const material = new THREE.MeshBasicMaterial({
                 map: texture,
                 transparent: true,
                 alphaTest: 0.1,
-                side: THREE.DoubleSide
+                side: THREE.DoubleSide,
+                // Яркий цвет для увеличения контрастности
+                color: new THREE.Color(1.1, 0.95, 0.85) // Ярче и с красноватым оттенком
             });
             
             this.spriteMesh = new THREE.Mesh(geometry, material);
             this.mesh.add(this.spriteMesh);
             
-            // Эффект свечения (оставляем для визуального эффекта)
-            const glowGeometry = new THREE.CircleGeometry(spriteWidth * 0.6, 16);
+            // Эффект свечения - делаем более ярким и заметным
+            const glowGeometry = new THREE.CircleGeometry(spriteWidth * 0.7, 16);
             const glowMaterial = new THREE.MeshBasicMaterial({
-                color: 0xff3333,
+                color: 0xff0000, // Яркий красный
                 side: THREE.FrontSide,
                 transparent: true,
-                opacity: 0.2
+                opacity: 0.5 // Увеличиваем непрозрачность для большей заметности
             });
             const glow = new THREE.Mesh(glowGeometry, glowMaterial);
             glow.position.z = -0.1;
             this.mesh.add(glow);
+            
+            // Добавляем внешний контур для дополнительной контрастности
+            const outlineGeometry = new THREE.RingGeometry(spriteWidth * 0.5, spriteWidth * 0.55, 32);
+            const outlineMaterial = new THREE.MeshBasicMaterial({
+                color: 0xff3333,
+                side: THREE.FrontSide,
+                transparent: true,
+                opacity: 0.8
+            });
+            const outline = new THREE.Mesh(outlineGeometry, outlineMaterial);
+            outline.position.z = 0.05;
+            this.mesh.add(outline);
         }, undefined, (error) => {
             console.warn('Не удалось загрузить текстуру зомби, используем fallback:', error);
             // Fallback: создаём простой спрайт если загрузка не удалась
